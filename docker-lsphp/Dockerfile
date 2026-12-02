@@ -12,10 +12,13 @@ ARG PHP_DETAIL_VERSION
 # *_SHA256 is the sha256 of the fallback download used when pecl.php.net is down (URLs in the RUN steps below).
 ARG REDIS_VERSION=6.3.0
 ARG REDIS_SHA256=cb8f81df1a275599e4f8ddcfec7e1f65ed1953e6f5673649149fd680ebff4cad
-ARG MONGODB_VERSION=2.5.8
-ARG MONGODB_SHA256=64bcb151b4c5c3f17dc1dfd949a35aed2c10b6230332861a5ad7aa9cdff44b2a
-ARG SWOOLE_VERSION=6.2.6
-ARG SWOOLE_SHA256=b0a97398d50dc9442d48a71238cafa5f75d2c53d2e35d12a59235f9d52dab718
+# phpredis 6.3.0 (latest stable, 2026-12-02) does not compile on PHP 8.6; 8.6 builds use this RC until 6.4.0 is stable.
+ARG REDIS_PHP86_VERSION=6.4.0RC2
+ARG REDIS_PHP86_SHA256=ec8b7fa06cc874232a93ea60dc35543726741e7ddffd4b519e34fdd46d92e8da
+ARG MONGODB_VERSION=2.5.9
+ARG MONGODB_SHA256=9ecf4f6005e1adbb0e5c59c55ff2e9c8347983060aac472043ee3b8570e816f3
+ARG SWOOLE_VERSION=6.3.0
+ARG SWOOLE_SHA256=61f477f6c4515b8b85a9e353cc68298a210521d064e37e734d24a13e68c9a579
 ARG PCOV_VERSION=1.0.12
 ARG PCOV_SHA256=fdd07cad8e2ff42f0c9f095d84aeef11dab0fde7a008805f61883cbcb1b3f12b
 ARG XDEBUG_VERSION=3.5.3
@@ -45,7 +48,8 @@ RUN php -v && \
 FROM base-ols AS base-php-redis
 
 # Install Base PHP Extensions
-RUN pecl-install redis "${REDIS_VERSION}" "https://github.com/phpredis/phpredis/archive/refs/tags/${REDIS_VERSION}.tar.gz" "${REDIS_SHA256}" && \
+RUN if [ "${PHP_VERSION}" = "8.6" ]; then rv="${REDIS_PHP86_VERSION}"; rsha="${REDIS_PHP86_SHA256}"; else rv="${REDIS_VERSION}"; rsha="${REDIS_SHA256}"; fi && \
+    pecl-install redis "${rv}" "https://github.com/phpredis/phpredis/archive/refs/tags/${rv}.tar.gz" "${rsha}" && \
     apt-get autoclean -y
 
 COPY ./php.d/20-redis.ini /usr/local/lsws/${LS_VERSION}/etc/php/${PHP_VERSION}/mods-available/20-redis.ini
@@ -124,15 +128,15 @@ ARG ORACLE_ZIP_DIR=instantclient_21_24
 # Instant Client 21 has no Linux arm64 build; arm64 images get 19.x, the
 # newest line Oracle ships for aarch64. /usr/oracle/instantclient points at
 # whichever one was installed.
-ARG ORACLE_ARM64_VERSION=19.32.0.0.0
-ARG ORACLE_ARM64_SIMPLE_VERSION=1932000
-ARG ORACLE_ARM64_ZIP_DIR=instantclient_19_32
+ARG ORACLE_ARM64_VERSION=19.33.0.0.0
+ARG ORACLE_ARM64_SIMPLE_VERSION=1933000
+ARG ORACLE_ARM64_ZIP_DIR=instantclient_19_33
 # SHA-256 of the four zips above (computed from the files download.oracle.com served on 2026-11-12, i.e. trust on first download:
 # compare with Oracle's download page when bumping). The build fails on a mismatch. Bump a version and its two hashes together, per arch.
 ARG ORACLE_BASIC_SHA256=e384447b08e8242b80b3f225703312e66c8fd522e1450c93f774b9545744d87e
 ARG ORACLE_SDK_SHA256=47224bbdc42c120528079a08e5463f3b9ab53d6dfa2626ab01fde309969ff44a
-ARG ORACLE_ARM64_BASIC_SHA256=d5b413822c6cb1a9bb5cfe83ee2a138c39e9b7a931fb9887f5c82fc67ca859ad
-ARG ORACLE_ARM64_SDK_SHA256=be3b37817943102cb051fad80f5dc821821cf1616ffd0983c2ded81621c760d3
+ARG ORACLE_ARM64_BASIC_SHA256=38d2151b5201630f1eb357a75f3f62e20b4de8407ec2e95d9c9a7be4257ce056
+ARG ORACLE_ARM64_SDK_SHA256=1a54db2d04da848d130cb6e6c2a56d6f79638838b44bddf3adc43fc364b7b0a8
 ARG TARGETARCH
 
 # Install Oracle Instant Client
