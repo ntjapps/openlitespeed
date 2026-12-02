@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 env:
-  # Floating tags (latest, base, php85-*, ...) are published only from the default branch and v* tags.
+  # Floating tags (latest, base, php86-*, ...) are published only from the default branch and v* tags.
   # Every other ref (dev, manual dispatch from a feature branch) gets branch-<name>-<target> tags only.
   IS_RELEASE_REF: ${{ github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v') }}
   REGISTRY: ghcr.io
@@ -32,10 +32,15 @@ jobs:
           - platform: linux/arm64
             runner: ubuntu-24.04-arm
         php_version:
-          - version: 8.5
-            php_detail_version: 8.5.13
-            lsphp_version: lsphp85
+          - version: 8.6
+            php_detail_version: 8.6.0
+            lsphp_version: lsphp86
             php_tag_version: latest
+            deprecated: false
+          - version: 8.6
+            php_detail_version: 8.6.0
+            lsphp_version: lsphp86
+            php_tag_version: php86
             deprecated: false
           - version: 8.5
             php_detail_version: 8.5.13
@@ -150,10 +155,15 @@ jobs:
       fail-fast: false
       matrix:
         php_version:
-          - version: 8.5
-            php_detail_version: 8.5.13
-            lsphp_version: lsphp85
+          - version: 8.6
+            php_detail_version: 8.6.0
+            lsphp_version: lsphp86
             php_tag_version: latest
+            deprecated: false
+          - version: 8.6
+            php_detail_version: 8.6.0
+            lsphp_version: lsphp86
+            php_tag_version: php86
             deprecated: false
           - version: 8.5
             php_detail_version: 8.5.13
