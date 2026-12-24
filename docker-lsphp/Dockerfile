@@ -10,15 +10,12 @@ ARG PHP_DETAIL_VERSION
 # Pinned PECL extension versions (all support PHP 8.3 - 8.5). See README "Pinned extension versions".
 # Override per PHP version with --build-arg when one of them stops supporting a PHP release.
 # *_SHA256 is the sha256 of the fallback download used when pecl.php.net is down (URLs in the RUN steps below).
-ARG REDIS_VERSION=6.3.0
-ARG REDIS_SHA256=cb8f81df1a275599e4f8ddcfec7e1f65ed1953e6f5673649149fd680ebff4cad
-# phpredis 6.3.0 (latest stable, 2026-12-02) does not compile on PHP 8.6; 8.6 builds use this RC until 6.4.0 is stable.
-ARG REDIS_PHP86_VERSION=6.4.0RC3
-ARG REDIS_PHP86_SHA256=8c55fc639a96da4459b72ae4eca2dc00fd8fb95fde327f82ade2350dc1173ca4
-ARG MONGODB_VERSION=2.5.10
-ARG MONGODB_SHA256=59a303f897de8cd865f0704ae35cc07ea7dec5b7f59cc674e0e4a2ca79cc4e12
-ARG SWOOLE_VERSION=6.3.1
-ARG SWOOLE_SHA256=2d510e728789fd98d55b38ee71506c9a58c0b17bd125854f04939d1275cfdf81
+ARG REDIS_VERSION=6.4.0
+ARG REDIS_SHA256=0b4d88ac48a6a895d4875a872bd0634371949797b789aa4dadc76efaf8ed5ea8
+ARG MONGODB_VERSION=2.6.0
+ARG MONGODB_SHA256=9b7bf8089d09014c4a4b25151424f7304a28e4f90975da54d8d1f63cd2653d29
+ARG SWOOLE_VERSION=6.3.2
+ARG SWOOLE_SHA256=ffd739e0e3caf564cdb28cccef9768581af507b72ccc18393e7abfed374aac9a
 ARG PCOV_VERSION=1.0.12
 ARG PCOV_SHA256=fdd07cad8e2ff42f0c9f095d84aeef11dab0fde7a008805f61883cbcb1b3f12b
 ARG XDEBUG_VERSION=3.5.3
@@ -48,8 +45,7 @@ RUN php -v && \
 FROM base-ols AS base-php-redis
 
 # Install Base PHP Extensions
-RUN if [ "${PHP_VERSION}" = "8.6" ]; then rv="${REDIS_PHP86_VERSION}"; rsha="${REDIS_PHP86_SHA256}"; else rv="${REDIS_VERSION}"; rsha="${REDIS_SHA256}"; fi && \
-    pecl-install redis "${rv}" "https://github.com/phpredis/phpredis/archive/refs/tags/${rv}.tar.gz" "${rsha}" && \
+RUN pecl-install redis "${REDIS_VERSION}" "https://github.com/phpredis/phpredis/archive/refs/tags/${REDIS_VERSION}.tar.gz" "${REDIS_SHA256}" && \
     apt-get autoclean -y
 
 COPY ./php.d/20-redis.ini /usr/local/lsws/${LS_VERSION}/etc/php/${PHP_VERSION}/mods-available/20-redis.ini
